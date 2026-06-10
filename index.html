@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report Comment Bank</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #F5F0E8;
+    color: #2B1810;
+    margin: 0;
+    padding: 24px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(43, 24, 16, 0.06);
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    color: #2B1810;
+  }
+  .sub {
+    font-size: 14px;
+    color: #6B5544;
+    margin: 0 0 24px;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .search, .filter {
+    padding: 10px 14px;
+    font-size: 14px;
+    border: 1px solid #D9CFC2;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #2B1810;
+    font-family: inherit;
+  }
+  .search {
+    flex: 1;
+    min-width: 220px;
+  }
+  .search:focus, .filter:focus {
+    outline: none;
+    border-color: #C45A2C;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #E5DDD1;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: transparent;
+    border: none;
+    padding: 10px 16px;
+    font-size: 14px;
+    color: #6B5544;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .tab:hover { color: #2B1810; }
+  .tab.active {
+    color: #C45A2C;
+    border-bottom-color: #C45A2C;
+  }
+  .section { margin-bottom: 24px; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .badge {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .badge.above { background: #E8F0D9; color: #3D5C0F; }
+  .badge.at { background: #DCE8F2; color: #1F4A6B; }
+  .badge.below { background: #F5E2C5; color: #6B4515; }
+  .badge.goal { background: #F0D9CB; color: #8B3A1A; }
+  .badge.g_academic, .badge.g_social, .badge.g_behaviour, .badge.g_independence {
+    background: #F0D9CB; color: #8B3A1A;
+  }
+  .badge.settling, .badge.social, .badge.friendships, .badge.manner,
+  .badge.bookwork, .badge.independence, .badge.wellbeing {
+    background: #EDE4F0; color: #5A3A6B;
+  }
+  .badge.resilience, .badge.responsibility, .badge.persistence, .badge.respect {
+    background: #DCE7DD; color: #2D5538;
+  }
+  .count { font-size: 12px; color: #8A7460; }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #FFFFFF;
+    border: 1px solid #E5DDD1;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .item:hover {
+    background: #FAF6EF;
+    border-color: #D9CFC2;
+  }
+  .item.selected {
+    background: #FBEFE8;
+    border-color: #C45A2C;
+  }
+  .check {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1.5px solid #C9BDAD;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    background: #FFFFFF;
+    font-size: 13px;
+    color: #FFFFFF;
+  }
+  .item.selected .check {
+    background: #C45A2C;
+    border-color: #C45A2C;
+  }
+  .text {
+    font-size: 14px;
+    line-height: 1.55;
+    flex: 1;
+    color: #2B1810;
+  }
+  .copy-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #8A7460;
+    cursor: pointer;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .item:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover {
+    background: #F5F0E8;
+    color: #2B1810;
+    border-color: #E5DDD1;
+  }
+  .tray {
+    position: sticky;
+    bottom: 16px;
+    background: #FFFFFF;
+    border: 1px solid #C45A2C;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 20px;
+    display: none;
+    box-shadow: 0 4px 16px rgba(196, 90, 44, 0.15);
+  }
+  .tray.visible { display: block; }
+  .tray-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .tray-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2B1810;
+  }
+  .tray-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .tray-btn {
+    background: #FFFFFF;
+    border: 1px solid #D9CFC2;
+    padding: 6px 14px;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #2B1810;
+    font-weight: 500;
+  }
+  .tray-btn:hover { background: #FAF6EF; }
+  .tray-btn.primary {
+    background: #C45A2C;
+    color: #FFFFFF;
+    border-color: #C45A2C;
+  }
+  .tray-btn.primary:hover {
+    background: #A84A22;
+    border-color: #A84A22;
+  }
+  .tray-preview {
+    font-size: 13px;
+    color: #6B5544;
+    line-height: 1.6;
+    max-height: 120px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2B1810;
+    color: #FFFFFF;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 1000;
+    font-weight: 500;
+  }
+  .toast.visible { opacity: 1; }
+  .empty {
+    padding: 3rem;
+    text-align: center;
+    color: #8A7460;
+    font-size: 14px;
+  }
+  .help {
+    background: #FAF6EF;
+    border-left: 3px solid #C45A2C;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #6B5544;
+    border-radius: 0 6px 6px 0;
+    line-height: 1.6;
+  }
+  .help strong { color: #2B1810; }
+
+  /* Student context bar */
+  .student-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: #FBF7F0;
+    border: 1px solid #E5DDD1;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+  .sb-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6B5544;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-right: 4px;
+  }
+  .sb-input {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #D9CFC2;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #2B1810;
+    font-family: inherit;
+    min-width: 180px;
+  }
+  .sb-input:focus { outline: none; border-color: #C45A2C; }
+  .sb-select {
+    padding: 8px 10px;
+    font-size: 14px;
+    border: 1px solid #D9CFC2;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #2B1810;
+    font-family: inherit;
+  }
+  .sb-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+    background: #FFFFFF;
+    border: 1px solid #D9CFC2;
+    color: #2B1810;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .sb-btn:hover { background: #F5F0E8; }
+  .sb-btn.danger { color: #A84A22; }
+  .sb-btn.danger:hover { background: #FBEFE8; border-color: #C45A2C; }
+  .sb-spacer { flex: 1; }
+  .sb-status {
+    font-size: 12px;
+    color: #8A7460;
+    font-style: italic;
+  }
+  .sb-status.saved { color: #3D5C0F; }
+
+  /* Builder modal */
+  .builder-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 24, 16, 0.4);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    z-index: 2000;
+    overflow-y: auto;
+    padding: 32px 16px;
+  }
+  .builder-overlay.visible { display: flex; }
+  .builder {
+    background: #FFFFFF;
+    border-radius: 12px;
+    max-width: 800px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(43, 24, 16, 0.15);
+    overflow: hidden;
+    margin: auto;
+  }
+  .builder-head {
+    padding: 18px 24px;
+    border-bottom: 1px solid #E5DDD1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FBF7F0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .builder-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2B1810;
+  }
+  .builder-title strong { color: #C45A2C; }
+  .builder-meta {
+    font-size: 12px;
+    color: #8A7460;
+    margin-top: 4px;
+  }
+  .builder-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .builder-body {
+    padding: 20px 24px;
+  }
+  .builder-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #E5DDD1;
+  }
+  .builder-tab {
+    background: transparent;
+    border: none;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #6B5544;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .builder-tab.active {
+    color: #C45A2C;
+    border-bottom-color: #C45A2C;
+  }
+  .draft-prose {
+    background: #FBF7F0;
+    border: 1px solid #E5DDD1;
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #2B1810;
+    white-space: pre-wrap;
+    min-height: 140px;
+  }
+  .draft-prose .placeholder {
+    color: #B45309;
+    font-weight: 600;
+  }
+  .draft-empty {
+    text-align: center;
+    color: #8A7460;
+    font-size: 13px;
+    padding: 24px;
+    font-style: italic;
+  }
+  .role-group { margin-bottom: 18px; }
+  .role-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #6B5544;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .role-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #E5DDD1;
+  }
+  .role-list { display: flex; flex-direction: column; gap: 4px; }
+  .role-item {
+    font-size: 13px;
+    color: #2B1810;
+    padding: 6px 10px;
+    background: #FBF7F0;
+    border-radius: 4px;
+    line-height: 1.5;
+  }
+  .draft-note {
+    font-size: 12px;
+    color: #8A7460;
+    margin-top: 12px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .word-count-badge {
+    font-size: 12px;
+    color: #6B5544;
+    padding: 4px 10px;
+    background: #F5F0E8;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+  .word-count-badge.in-range { background: #E8F0D9; color: #3D5C0F; }
+  .word-count-badge.too-long { background: #F5E2C5; color: #6B4515; }
+
+  /* Phrase reuse indicator */
+  .reuse-badge {
+    display: inline-block;
+    font-size: 10px;
+    color: #8A7460;
+    background: #F0E8DC;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 8px;
+    font-weight: 500;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .reuse-badge.heavy { background: #F5D9B8; color: #6B4515; }
+  .item.selected .reuse-badge,
+  .item.selected .reuse-badge.heavy {
+    background: rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.9);
+  }
+
+  /* Export button in student bar */
+  .sb-btn.export {
+    background: #2B1810;
+    color: #FFFFFF;
+    border-color: #2B1810;
+  }
+  .sb-btn.export:hover { background: #3D2418; }
+  .sb-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: #FFFFFF; padding: 0; }
+    .container { box-shadow: none; padding: 16px; max-width: 100%; }
+    .controls, .tabs, .tray, .toast, .help, .student-bar, .copy-btn,
+    .builder-tabs, .builder-actions { display: none !important; }
+    .item { break-inside: avoid; border: 1px solid #DDD; }
+    .section { break-inside: avoid; margin-bottom: 12px; }
+    .section-head { break-after: avoid; }
+    .check { display: none; }
+    h1 { font-size: 18px; }
+    /* When builder is open, only print the builder content */
+    .builder-overlay.visible {
+      position: static;
+      background: none;
+      padding: 0;
+      display: block !important;
+    }
+    .builder-overlay.visible ~ .container { display: none; }
+    .builder { box-shadow: none; max-width: 100%; }
+    .builder-head { background: none; border-bottom: 2px solid #2B1810; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Report Comment Bank</h1>
+  <p class="sub">Quick reference points for English, Maths, Overall, and Semester Two goals</p>
+
+  <div class="help">
+    <strong>How to use:</strong> Click any point to select it (it'll highlight). Selected points appear in the tray at the bottom &mdash; hit <strong>Copy all</strong> to grab them as a list, or <strong>Build draft</strong> to assemble them into a comment for a specific student. Use the search box to find specific phrases, and the dropdown to filter by standard.
+  </div>
+
+  <div class="student-bar">
+    <span class="sb-label">Student</span>
+    <input type="text" id="student-name" class="sb-input" placeholder="Enter student name..." />
+    <select id="student-pronoun" class="sb-select">
+      <option value="he">He / Him</option>
+      <option value="she">She / Her</option>
+      <option value="they">They / Them</option>
+    </select>
+    <span class="sb-label">Saved</span>
+    <select id="saved-students" class="sb-select" style="min-width: 160px;">
+      <option value="">&mdash; Select student &mdash;</option>
+    </select>
+    <button id="new-student" class="sb-btn">New</button>
+    <button id="delete-student" class="sb-btn danger">Delete</button>
+    <span class="sb-spacer"></span>
+    <span id="save-status" class="sb-status">No student selected</span>
+    <button id="export-all" class="sb-btn export">Export all</button>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="search" class="search" placeholder="Search points..." />
+    <select id="filter" class="filter">
+      <option value="all">All levels</option>
+      <option value="above">Above standard</option>
+      <option value="at">At standard</option>
+      <option value="below">Below standard</option>
+    </select>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="english">English</button>
+    <button class="tab" data-tab="maths">Maths</button>
+    <button class="tab" data-tab="overall">Overall</button>
+    <button class="tab" data-tab="general">General (Year 3)</button>
+    <button class="tab" data-tab="values">School Values</button>
+    <button class="tab" data-tab="goals">Semester Two goals</button>
+  </div>
+
+  <div id="content"></div>
+
+  <div class="tray" id="tray">
+    <div class="tray-head">
+      <span class="tray-title"><span id="tray-count">0</span> points selected</span>
+      <div class="tray-actions">
+        <button class="tray-btn" id="clear">Clear</button>
+        <button class="tray-btn" id="copy-all">Copy all</button>
+        <button class="tray-btn primary" id="build-draft">Build draft</button>
+      </div>
+    </div>
+    <div class="tray-preview" id="tray-preview"></div>
+  </div>
+</div>
+
+<div class="builder-overlay" id="builder-overlay">
+  <div class="builder">
+    <div class="builder-head">
+      <div>
+        <div class="builder-title">Comment draft for <strong id="builder-name">[Name]</strong></div>
+        <div class="builder-meta" id="builder-meta"></div>
+      </div>
+      <div class="builder-actions">
+        <span class="word-count-badge" id="word-count">0 words</span>
+        <button class="sb-btn" id="copy-draft">Copy draft</button>
+        <button class="sb-btn" id="print-draft">Print</button>
+        <button class="sb-btn" id="close-builder">Close</button>
+      </div>
+    </div>
+    <div class="builder-body">
+      <div class="builder-tabs">
+        <button class="builder-tab active" data-view="prose">Stitched draft</button>
+        <button class="builder-tab" data-view="organised">Organised by role</button>
+      </div>
+      <div id="builder-content"></div>
+      <div class="draft-note">
+        <strong>This is a draft.</strong> The stitching is rough &mdash; expect to polish sentence rhythm, fix any awkward joins, and replace bracketed placeholders. The auto-assembly works best for he/him and she/her; for they/them, you may need to adjust verb forms manually.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const DATA = {
+  english: {
+    above: [
+      "Reads a wide range of complex texts with strong comprehension, drawing inferences and identifying author intent",
+      "Demonstrates an extensive vocabulary and applies sophisticated language features in written tasks",
+      "Writes cohesive, well-structured texts across narrative, persuasive, and informative genres",
+      "Independently applies spelling, grammar, and punctuation conventions with a high level of accuracy",
+      "Reads fluently with expression, pace, and phrasing well above year level expectations",
+      "Articulates ideas clearly and confidently during oral language tasks and class discussions",
+      "Independently edits and revises written work to enhance clarity, cohesion, and impact",
+      "Demonstrates strong analytical skills when responding to literary and informative texts",
+      "Presents written work to a consistently high standard, including legible handwriting and accurate spelling",
+      "Applies creativity, voice, and originality when composing written texts",
+      "Selects and applies sophisticated text structures and language features for intended audience and purpose",
+      "Demonstrates a strong ability to summarise, synthesise, and compare information across multiple texts",
+      "Uses figurative language, imagery, and varied sentence structures effectively in own writing",
+      "Engages critically with texts, evaluating ideas, themes, and points of view",
+      "Demonstrates excellent listening skills and responds thoughtfully to the contributions of others",
+      "Writes with a clear sense of audience, adjusting tone and language accordingly",
+      "Identifies and explains the use of literary devices and language techniques within texts",
+      "Reads independently for sustained periods and engages with challenging texts of personal choice",
+      "Demonstrates a sophisticated understanding of how language choices shape meaning",
+      "Approaches all aspects of literacy with curiosity, confidence, and a genuine love of language"
+    ],
+    at: [
+      "Reads year-level texts with sound comprehension of literal and inferential information",
+      "Composes written texts for a range of purposes using expected structural features",
+      "Applies taught spelling, grammar, and punctuation conventions with growing accuracy",
+      "Participates in classroom discussions and contributes ideas during oral language tasks",
+      "Uses descriptive vocabulary and language features to enhance written work",
+      "Identifies main ideas, key events, and supporting details within texts",
+      "Edits written work with teacher guidance to improve structure and clarity",
+      "Reads with appropriate fluency, phrasing, and expression for year level",
+      "Demonstrates understanding of sentence structure and basic text cohesion",
+      "Spelling, handwriting, and presentation align with year level expectations",
+      "Plans and drafts written work using familiar text structures",
+      "Responds to texts by sharing personal opinions and connections",
+      "Uses a growing range of adjectives, adverbs, and descriptive phrases in written work",
+      "Demonstrates understanding of the difference between narrative, persuasive, and informative texts",
+      "Listens attentively during shared reading and responds appropriately to questions",
+      "Applies phonics knowledge to decode unfamiliar words with confidence",
+      "Uses dictionaries, word walls, and other resources to support spelling and vocabulary",
+      "Contributes ideas during shared writing and brainstorming activities",
+      "Demonstrates understanding of paragraph structure when composing longer texts",
+      "Reads aloud with developing confidence and appropriate expression"
+    ],
+    below: [
+      "Reading comprehension of year-level texts is an area for continued development",
+      "Requires support to decode unfamiliar words and apply phonics knowledge when reading",
+      "Written texts are developing in structure, sentence variety, and idea development",
+      "Spelling of high-frequency and topic-specific words remains a focus",
+      "Benefits from scaffolds, sentence starters, and modelled writing to begin written tasks",
+      "Working towards consistent application of grammar and punctuation conventions",
+      "Handwriting formation, sizing, and presentation require continued attention",
+      "Reading fluency and expression are developing with targeted support",
+      "Requires prompting and encouragement to contribute to oral language tasks",
+      "Benefits from one-on-one support to plan, draft, and complete written tasks",
+      "Identifying the main idea and key details within a text is an area for development",
+      "Building stamina for sustained reading is a continued focus",
+      "Requires support to organise ideas logically before beginning written tasks",
+      "Working towards using a wider range of vocabulary in spoken and written work",
+      "Sentence construction and basic punctuation conventions are a developing area",
+      "Benefits from visual supports and modelled examples when learning new concepts",
+      "Listening attentively for sustained periods during shared reading is a focus",
+      "Requires teacher prompting to apply taught editing strategies to own writing",
+      "Reading aloud with appropriate pace and expression is developing with support",
+      "Continued targeted support will assist progress in both reading and writing"
+    ]
+  },
+  maths: {
+    above: [
+      "Working above year level expectations across number, algebra, and problem-solving",
+      "Applies mathematical reasoning to interpret and solve multi-step worded problems",
+      "Demonstrates efficient and flexible mental computation strategies",
+      "Communicates mathematical thinking clearly using accurate mathematical terminology",
+      "Identifies, describes, and generalises patterns and relationships independently",
+      "Transfers mathematical knowledge to new and unfamiliar problem-solving contexts",
+      "Demonstrates accuracy, efficiency, and fluency when working with the four operations",
+      "Strong conceptual understanding of place value across whole numbers and decimals",
+      "Approaches open-ended and problem-solving tasks with persistence and flexibility",
+      "Confidently applies concepts of fractions, decimals, measurement, and geometry",
+      "Recalls number facts and times tables with strong automaticity and accuracy",
+      "Justifies and explains mathematical reasoning to peers and the teacher",
+      "Identifies multiple strategies to solve a problem and selects the most efficient",
+      "Applies estimation and rounding skills to check the reasonableness of answers",
+      "Demonstrates strong understanding of data representation, interpretation, and analysis",
+      "Confidently works with money, time, and other real-world mathematical contexts",
+      "Approaches mathematical investigations with curiosity and a willingness to take risks",
+      "Identifies errors in own and others' work and applies strategies to correct them",
+      "Demonstrates a strong understanding of mathematical relationships and inverse operations",
+      "Confidently extends own learning through challenging tasks and open-ended investigations"
+    ],
+    at: [
+      "Demonstrates sound understanding of the four operations at year level",
+      "Selects and applies appropriate strategies to solve familiar mathematical problems",
+      "Recalls number facts and times tables with growing automaticity",
+      "Uses correct mathematical language during class discussions and explanations",
+      "Solves worded problems with some teacher guidance and scaffolding",
+      "Demonstrates understanding of place value to year level expectations",
+      "Applies measurement and geometry concepts in practical, hands-on tasks",
+      "Identifies, continues, and creates number and shape patterns",
+      "Demonstrates accuracy in written computation across the four operations",
+      "Approaches problem-solving tasks with growing independence and confidence",
+      "Reads, writes, and orders numbers to year level expectations",
+      "Applies estimation strategies to check the reasonableness of answers",
+      "Demonstrates understanding of fractions, decimals, and percentages at year level",
+      "Collects, represents, and interprets data using a range of graphs and tables",
+      "Applies knowledge of time, money, and measurement in everyday contexts",
+      "Uses mathematical tools and equipment appropriately to support learning",
+      "Explains mathematical thinking using diagrams, models, and written methods",
+      "Demonstrates growing confidence with two and three-dimensional shapes",
+      "Identifies and corrects errors in own work with teacher guidance",
+      "Engages willingly with mathematical investigations and hands-on tasks"
+    ],
+    below: [
+      "Working towards year level expectations in number and the four operations",
+      "Requires teacher support to apply addition, subtraction, multiplication, and division accurately",
+      "Benefits from the use of concrete materials and visual aids when working with number concepts",
+      "Recall of basic number facts and times tables is an area for continued development",
+      "Worded problems remain a challenge and require guided support to interpret",
+      "Place value understanding is developing with targeted teaching",
+      "Requires prompting to select and apply appropriate problem-solving strategies",
+      "Mathematical fluency, accuracy, and automaticity require continued practice",
+      "Benefits from support to interpret mathematical language and vocabulary in problems",
+      "Building confidence and conceptual understanding with new mathematical content is a focus area",
+      "Reading, writing, and ordering numbers is a developing skill",
+      "Working towards independent use of mathematical tools and equipment",
+      "Benefits from step-by-step modelling and guided practice when learning new concepts",
+      "Application of measurement concepts in practical contexts is developing",
+      "Building understanding of fractions, decimals, and their relationships is a focus",
+      "Requires support to identify and continue number patterns and sequences",
+      "Working on explaining mathematical thinking using words, diagrams, and equipment",
+      "Building stamina and persistence when approaching unfamiliar mathematical tasks",
+      "Continued use of repetition and revision will support recall of key number facts",
+      "Targeted small-group support is assisting progress in core mathematical concepts"
+    ]
+  },
+  overall: {
+    above: [
+      "Consistently demonstrates a strong work ethic and positive learning behaviours across all curriculum areas",
+      "Shows initiative, sets personal learning goals, and takes ownership of own progress",
+      "A respectful, engaged, and motivated member of the classroom community",
+      "Actively seeks out extension opportunities and challenges within set tasks",
+      "Demonstrates excellent organisational skills, time management, and task completion",
+      "A positive role model for peers in attitude, effort, and classroom behaviour",
+      "Approaches all learning tasks with focus, persistence, and academic curiosity",
+      "Contributes thoughtfully and consistently to class discussions across all subject areas",
+      "Demonstrates strong self-regulation, independence, and resilience in learning",
+      "Has shown outstanding academic growth and personal development this semester",
+      "Demonstrates leadership qualities and supports peers in their learning",
+      "Approaches feedback openly and applies it consistently to refine own work",
+      "Demonstrates exceptional listening skills and respect for the contributions of others",
+      "Takes pride in the presentation, quality, and completion of all work",
+      "Builds positive relationships with peers and adults across the school community",
+      "Demonstrates strong problem-solving and critical-thinking skills across the curriculum",
+      "Engages with new and unfamiliar concepts with curiosity and confidence",
+      "Consistently models the school values in attitude, behaviour, and interactions",
+      "Demonstrates a thoughtful and reflective approach to own learning journey",
+      "Has been a genuine pleasure to teach and a valued member of the classroom"
+    ],
+    at: [
+      "Approaches classroom learning with a positive and willing attitude",
+      "Completes set tasks within the allocated time and to the expected standard",
+      "Engages well in classroom activities, discussions, and group tasks",
+      "Works cooperatively with peers during collaborative learning experiences",
+      "Follows classroom routines, expectations, and behavioural guidelines consistently",
+      "Demonstrates pride in the presentation and completion of work",
+      "Shows growing independence in managing own learning and resources",
+      "Responds well to teacher feedback and applies it to improve subsequent work",
+      "Maintains focus and engagement during lessons with minimal redirection",
+      "Shows steady progress and achievement across all curriculum areas",
+      "Builds positive relationships with peers and contributes to a respectful classroom environment",
+      "Listens attentively during instruction and follows directions appropriately",
+      "Asks for help when needed and is willing to attempt new and unfamiliar tasks",
+      "Demonstrates a developing sense of responsibility for own learning and behaviour",
+      "Participates willingly in class discussions and shares ideas with growing confidence",
+      "Manages personal belongings, materials, and homework with growing independence",
+      "Demonstrates respect for peers, teachers, and the wider school community",
+      "Transitions between activities and lessons smoothly and appropriately",
+      "Applies a growing range of strategies when approaching challenging tasks",
+      "Demonstrates a positive attitude towards learning and personal growth"
+    ],
+    below: [
+      "Benefits from consistent reminders and redirection to remain focused during lessons",
+      "Working on completing set tasks within the allocated lesson time",
+      "Requires adult support and prompting to remain engaged with classroom learning",
+      "Developing independence in managing own learning, resources, and organisation",
+      "Building stamina and focus for sustained periods of independent work",
+      "Self-regulation, on-task behaviour, and engagement are key areas of focus",
+      "Encouraged to take greater pride in the presentation and completion of work",
+      "Working towards following classroom routines and expectations consistently",
+      "Benefits from one-on-one support to clarify task expectations before beginning",
+      "Continued effort, persistence, and engagement will support future academic progress",
+      "Building confidence to ask for help when unsure of task expectations",
+      "Working towards consistent application of effort across all curriculum areas",
+      "Developing positive working relationships with peers during group tasks",
+      "Benefits from visual cues, checklists, and structured supports to maintain focus",
+      "Working on accepting and applying feedback to improve subsequent work",
+      "Building resilience and persistence when faced with challenging or unfamiliar tasks",
+      "Transitions between activities are a developing area requiring continued support",
+      "Working on demonstrating respect for classroom routines and expectations",
+      "Benefits from chunked tasks and step-by-step instructions to support engagement",
+      "Continued partnership between home and school will support progress and growth"
+    ]
+  },
+  general: {
+    settling: [
+      "Has settled beautifully into Year 3 and adjusted well to the routines and expectations of the new year",
+      "Has made a smooth transition into Year 3, quickly adapting to the increased independence expected at this level",
+      "Has approached the move into Year 3 with enthusiasm and a positive attitude",
+      "Is settling into the routines of Year 3 and growing in confidence each week",
+      "Has taken time to adjust to the expectations of Year 3 but is developing confidence with continued support",
+      "Is becoming increasingly comfortable with the structure and independence of Year 3"
+    ],
+    social: [
+      "Demonstrates kind, caring, and inclusive social skills towards peers",
+      "Interacts positively and respectfully with both peers and adults",
+      "Is a friendly and approachable member of the class who relates well to others",
+      "Demonstrates empathy and consideration towards classmates",
+      "Is developing positive social skills and learning to navigate friendships and group situations",
+      "Benefits from support to resolve minor social conflicts and consider the perspectives of others",
+      "Communicates and cooperates well with peers during group and partner tasks",
+      "Is learning to share, take turns, and play cooperatively with growing confidence"
+    ],
+    friendships: [
+      "Has formed positive and supportive friendships within the class",
+      "Is well liked by peers and maintains warm, genuine friendships",
+      "Plays cooperatively and inclusively with a wide range of classmates",
+      "Is building friendships and growing in confidence in social situations",
+      "Is developing the skills to form and maintain positive friendships with peer support",
+      "Includes others in play and is a thoughtful and loyal friend"
+    ],
+    manner: [
+      "Demonstrates excellent manners and a respectful attitude towards staff and peers",
+      "Is polite, well-mannered, and consistently follows classroom expectations",
+      "Conducts themselves in a calm, respectful, and cooperative manner",
+      "Responds well to instructions and shows respect for classroom routines",
+      "Is developing consistency in following classroom expectations and behavioural guidelines",
+      "Benefits from gentle reminders to make positive choices and follow classroom expectations",
+      "Demonstrates a positive classroom manner and a willingness to do the right thing"
+    ],
+    bookwork: [
+      "Takes great pride in their bookwork, which is consistently neat, organised, and well presented",
+      "Presents work to a high standard with care taken in handwriting and layout",
+      "Bookwork is neat and reflects a pride in their learning",
+      "Is developing greater consistency in the presentation and organisation of their bookwork",
+      "Is encouraged to take more care with the neatness and presentation of their bookwork",
+      "Benefits from reminders to date work, use headings, and present their books neatly",
+      "Presentation of bookwork is a developing area, with improvement seen across the semester"
+    ],
+    independence: [
+      "Demonstrates strong independence in organising belongings, materials, and tasks",
+      "Manages personal belongings and classroom responsibilities with growing independence",
+      "Is developing independence in managing equipment, homework, and daily routines",
+      "Benefits from support and reminders to organise belongings and prepare for the day ahead",
+      "Takes responsibility for their learning and seeks help appropriately when needed"
+    ],
+    wellbeing: [
+      "Appears happy, settled, and confident within the classroom environment",
+      "Is a confident and enthusiastic learner who approaches each day positively",
+      "Is growing in confidence and self-belief across all areas of school life",
+      "Is developing confidence and benefits from encouragement to take risks in their learning",
+      "Approaches new challenges with a positive and resilient attitude"
+    ]
+  },
+  values: {
+    resilience: [
+      "Consistently demonstrates resilience when faced with challenging or unfamiliar tasks",
+      "Approaches setbacks with a positive attitude and a willingness to try again",
+      "Recovers well from disappointment and shows a 'have a go' approach to new learning",
+      "Maintains a positive mindset when learning does not come easily",
+      "Demonstrates strong resilience and is a positive role model for peers in this area",
+      "Is developing the resilience needed to persist when work feels difficult",
+      "Shows growing resilience when tasks become unfamiliar or challenging",
+      "Is working on developing strategies to manage frustration and keep trying",
+      "Benefits from support and encouragement to keep going when faced with challenges",
+      "Has shown pleasing growth in resilience throughout the semester"
+    ],
+    responsibility: [
+      "Consistently takes responsibility for their own learning, behaviour, and choices",
+      "Manages belongings, materials, and homework reliably and independently",
+      "Owns their actions and accepts feedback with maturity",
+      "Demonstrates a strong sense of responsibility towards the classroom and school community",
+      "Takes responsibility for completing set tasks within the time allocated",
+      "Is developing greater responsibility for their own learning and resources",
+      "Is learning to take responsibility for their actions and choices",
+      "Benefits from reminders to take responsibility for completing tasks and managing belongings",
+      "Is working on accepting responsibility for choices, both positive and challenging",
+      "Has shown growth in taking responsibility for their learning this semester"
+    ],
+    persistence: [
+      "Persists with tasks even when they become difficult or unfamiliar",
+      "Demonstrates strong persistence and a willingness to keep going until tasks are completed",
+      "Sticks with challenging work and is willing to try multiple strategies to find a solution",
+      "Approaches difficult tasks with patience and a steady, determined attitude",
+      "Models persistence for peers and continues working through tasks with focus",
+      "Shows growing persistence when faced with tasks outside their comfort zone",
+      "Is developing persistence and benefits from encouragement to keep going when work feels hard",
+      "Is working on persisting with tasks rather than giving up when challenges arise",
+      "Benefits from support and structured strategies to build persistence in their learning",
+      "Has shown pleasing growth in persistence and stamina throughout the semester"
+    ],
+    respect: [
+      "Consistently demonstrates respect towards peers, teachers, and the wider school community",
+      "Treats others with kindness, courtesy, and consideration in all interactions",
+      "Shows genuine respect for classroom routines, expectations, and shared spaces",
+      "Listens respectfully to others and values their contributions during class discussions",
+      "Demonstrates respect for the views, ideas, and feelings of classmates",
+      "Is developing consistency in showing respect towards peers and adults",
+      "Is learning to demonstrate respect for classroom routines and the contributions of others",
+      "Benefits from gentle reminders to show respect in words and actions",
+      "Is working on demonstrating respect during class discussions and shared activities",
+      "Has shown growth in respectful interactions throughout the semester"
+    ]
+  },
+  goals: {
+    g_academic: [
+      "Strengthen comprehension skills by engaging with a wider range of text types",
+      "Build automatic recall of number facts and times tables to support mathematical fluency",
+      "Apply learned spelling, grammar, and punctuation conventions more consistently in written work",
+      "Continue to extend written responses by adding greater detail, description, and depth",
+      "Strengthen problem-solving skills by interpreting and unpacking worded problems",
+      "Develop confidence in reading aloud with fluency, expression, and appropriate pace",
+      "Continue to extend thinking by attempting more challenging extension tasks",
+      "Develop a more consistent approach to editing and revising own written work",
+      "Continue to apply mathematical strategies flexibly across new and unfamiliar contexts",
+      "Strengthen oral language skills by speaking clearly and confidently in front of the class"
+    ],
+    g_social: [
+      "Continue to build positive working relationships with peers during group tasks",
+      "Develop confidence to contribute ideas and ask questions during class discussions",
+      "Develop stronger listening skills and the ability to follow multi-step instructions",
+      "Continue to develop skills for resolving minor conflicts and considering others' perspectives",
+      "Build confidence to seek help and ask clarifying questions when unsure of expectations",
+      "Continue to develop cooperative play and inclusive behaviour with a range of classmates"
+    ],
+    g_behaviour: [
+      "Continue to develop self-regulation strategies to remain focused during independent work",
+      "Demonstrate growing responsibility for classroom routines, transitions, and expectations",
+      "Build stamina and focus for sustained periods of reading and writing",
+      "Continue to make positive choices and follow classroom expectations consistently",
+      "Develop greater consistency in remaining on task with minimal reminders",
+      "Continue to apply teacher feedback to improve the quality of subsequent work"
+    ],
+    g_independence: [
+      "Continue to build independence in completing set tasks within the allocated time",
+      "Develop stronger organisational skills for managing materials, books, and homework",
+      "Take greater ownership of own learning by setting and working towards personal goals",
+      "Improve the presentation of work, including handwriting formation and overall neatness",
+      "Build resilience and persistence when approaching challenging or unfamiliar tasks",
+      "Continue to take pride in achievements while striving for personal growth in all curriculum areas"
+    ]
+  }
+};
+
+const STANDARD_LABELS = {
+  above: "Above standard",
+  at: "At standard",
+  below: "Below standard",
+  goal: "Semester Two goals",
+  g_academic: "Academic goals",
+  g_social: "Social goals",
+  g_behaviour: "Behaviour & focus goals",
+  g_independence: "Independence & organisation goals",
+  settling: "Settling into Year 3",
+  social: "Social skills",
+  friendships: "Friendships",
+  manner: "Classroom manner & behaviour",
+  bookwork: "Bookwork & presentation",
+  independence: "Independence & organisation",
+  wellbeing: "Confidence & wellbeing",
+  resilience: "Resilience",
+  responsibility: "Responsibility",
+  persistence: "Persistence",
+  respect: "Respect"
+};
+
+const GENERAL_THEMES = ["settling", "social", "friendships", "manner", "bookwork", "independence", "wellbeing"];
+const GOAL_THEMES = ["g_academic", "g_social", "g_behaviour", "g_independence"];
+const VALUE_THEMES = ["resilience", "responsibility", "persistence", "respect"];
+
+let activeTab = "english";
+let activeFilter = "all";
+let searchTerm = "";
+const selected = new Set();
+
+const content = document.getElementById("content");
+const tray = document.getElementById("tray");
+const trayCount = document.getElementById("tray-count");
+const trayPreview = document.getElementById("tray-preview");
+const toast = document.getElementById("toast");
+const filterEl = document.getElementById("filter");
+
+function render() {
+  const subj = DATA[activeTab];
+  let standards;
+
+  if (activeTab === "goals") {
+    standards = GOAL_THEMES;
+    filterEl.disabled = true;
+    filterEl.style.opacity = "0.5";
+  } else if (activeTab === "general") {
+    standards = GENERAL_THEMES;
+    filterEl.disabled = true;
+    filterEl.style.opacity = "0.5";
+  } else if (activeTab === "values") {
+    standards = VALUE_THEMES;
+    filterEl.disabled = true;
+    filterEl.style.opacity = "0.5";
+  } else {
+    filterEl.disabled = false;
+    filterEl.style.opacity = "1";
+    standards = activeFilter === "all" ? ["above", "at", "below"] : [activeFilter];
+  }
+
+  // Compute reuse counts (phrases used in other saved students, excluding current)
+  const reuseCounts = getPhraseReuseCounts();
+
+  let html = "";
+  let anyVisible = false;
+
+  standards.forEach(std => {
+    if (!subj[std]) return;
+    const items = subj[std].filter(t => !searchTerm || t.toLowerCase().includes(searchTerm));
+    if (items.length === 0) return;
+    anyVisible = true;
+    html += '<div class="section">' +
+      '<div class="section-head">' +
+      '<span class="badge ' + std + '">' + STANDARD_LABELS[std] + '</span>' +
+      '<span class="count">' + items.length + ' point' + (items.length === 1 ? '' : 's') + '</span>' +
+      '</div>' +
+      '<div class="list">';
+    items.forEach(text => {
+      const key = activeTab + "|" + std + "|" + text;
+      const isSel = selected.has(key);
+      const escaped = text.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      const reuseCount = reuseCounts.get(key) || 0;
+      const reuseBadge = reuseCount > 0
+        ? '<span class="reuse-badge' + (reuseCount >= 3 ? ' heavy' : '') + '">used ' + reuseCount + '&times;</span>'
+        : '';
+      html += '<div class="item ' + (isSel ? "selected" : "") + '" data-key="' + escaped + '" data-text="' + escaped + '" data-std="' + std + '">' +
+        '<div class="check">' + (isSel ? '&#10003;' : '') + '</div>' +
+        '<div class="text">' + text + reuseBadge + '</div>' +
+        '<button class="copy-btn" data-copy="' + escaped + '">Copy</button>' +
+        '</div>';
+    });
+    html += '</div></div>';
+  });
+
+  if (!anyVisible) html = '<div class="empty">No points match your search.</div>';
+  content.innerHTML = html;
+  updateTray();
+}
+
+function getPhraseReuseCounts() {
+  const counts = new Map();
+  if (typeof savedStudents !== "object" || !savedStudents) return counts;
+  Object.keys(savedStudents).forEach(name => {
+    if (name === currentStudent.name) return; // exclude current student
+    const sels = (savedStudents[name].selections || []);
+    sels.forEach(key => {
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+  });
+  return counts;
+}
+
+function updateTray() {
+  if (selected.size === 0) {
+    tray.classList.remove("visible");
+    return;
+  }
+  tray.classList.add("visible");
+  trayCount.textContent = selected.size;
+  const lines = [...selected].map(k => k.split("|")[2]);
+  trayPreview.innerHTML = lines.map(l => "&bull; " + l).join("<br>");
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("visible");
+  setTimeout(() => toast.classList.remove("visible"), 1400);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("Copied"));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("Copied"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+}
+
+content.addEventListener("click", e => {
+  const copyBtn = e.target.closest(".copy-btn");
+  if (copyBtn) {
+    e.stopPropagation();
+    copyText(copyBtn.dataset.copy);
+    return;
+  }
+  const item = e.target.closest(".item");
+  if (!item) return;
+  const text = item.dataset.text.replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const std = item.dataset.std;
+  const key = activeTab + "|" + std + "|" + text;
+  if (selected.has(key)) selected.delete(key);
+  else selected.add(key);
+  render();
+});
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  activeTab = btn.dataset.tab;
+  render();
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  searchTerm = e.target.value.toLowerCase().trim();
+  render();
+});
+
+filterEl.addEventListener("change", e => {
+  activeFilter = e.target.value;
+  render();
+});
+
+document.getElementById("clear").addEventListener("click", () => {
+  selected.clear();
+  render();
+});
+
+document.getElementById("copy-all").addEventListener("click", () => {
+  const text = [...selected].map(k => k.split("|")[2]).join("\n");
+  copyText(text);
+});
+
+// ============================================================
+// Student management (save/load) and Build Draft features
+// ============================================================
+
+const STORAGE_KEY = "yr3CommentBank.v1";
+
+let currentStudent = { name: "", pronoun: "he" };
+let savedStudents = {}; // { studentName: { selections: [keys], pronoun } }
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      savedStudents = parsed.students || {};
+    }
+  } catch (e) { savedStudents = {}; }
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ students: savedStudents }));
+  } catch (e) { /* storage full or disabled */ }
+}
+
+function autoSaveCurrent() {
+  if (!currentStudent.name || !currentStudent.name.trim()) {
+    setStatus("Enter a name to save selections", "");
+    return;
+  }
+  savedStudents[currentStudent.name] = {
+    selections: [...selected],
+    pronoun: currentStudent.pronoun,
+    lastSaved: new Date().toISOString()
+  };
+  saveToStorage();
+  refreshSavedDropdown();
+  setStatus("Saved \u2713", "saved");
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById("save-status");
+  el.textContent = msg;
+  el.className = "sb-status" + (cls ? " " + cls : "");
+}
+
+function refreshSavedDropdown() {
+  const dropdown = document.getElementById("saved-students");
+  const currentValue = dropdown.value;
+  const names = Object.keys(savedStudents).sort((a, b) => a.localeCompare(b));
+  dropdown.innerHTML = '<option value="">\u2014 Select student \u2014</option>' +
+    names.map(n => {
+      const count = (savedStudents[n].selections || []).length;
+      return `<option value="${n.replace(/"/g, '&quot;')}">${n} (${count})</option>`;
+    }).join("");
+  if (names.includes(currentValue)) dropdown.value = currentValue;
+  else if (names.includes(currentStudent.name)) dropdown.value = currentStudent.name;
+}
+
+function loadStudent(name) {
+  if (!name || !savedStudents[name]) return;
+  const data = savedStudents[name];
+  currentStudent.name = name;
+  currentStudent.pronoun = data.pronoun || "he";
+  selected.clear();
+  (data.selections || []).forEach(k => selected.add(k));
+  document.getElementById("student-name").value = name;
+  document.getElementById("student-pronoun").value = currentStudent.pronoun;
+  refreshSavedDropdown();
+  document.getElementById("saved-students").value = name;
+  setStatus("Loaded " + name, "saved");
+  render();
+}
+
+function newStudent() {
+  currentStudent.name = "";
+  currentStudent.pronoun = "he";
+  selected.clear();
+  document.getElementById("student-name").value = "";
+  document.getElementById("student-pronoun").value = "he";
+  document.getElementById("saved-students").value = "";
+  setStatus("New student \u2014 enter name to save", "");
+  render();
+}
+
+function deleteCurrentStudent() {
+  if (!currentStudent.name || !savedStudents[currentStudent.name]) {
+    setStatus("Nothing to delete", "");
+    return;
+  }
+  if (!confirm(`Delete saved comments for "${currentStudent.name}"? This cannot be undone.`)) return;
+  delete savedStudents[currentStudent.name];
+  saveToStorage();
+  refreshSavedDropdown();
+  newStudent();
+  setStatus("Deleted", "");
+}
+
+// Hook auto-save into the existing render trigger by wrapping selected operations
+// We listen for selection changes via a MutationObserver-like approach: wrap render().
+const origRender = render;
+render = function() {
+  origRender();
+  // Auto-save current student if name is set
+  if (currentStudent.name && currentStudent.name.trim()) {
+    autoSaveCurrent();
+  }
+};
+
+// Student bar event handlers
+document.getElementById("student-name").addEventListener("change", e => {
+  const newName = e.target.value.trim();
+  if (newName === currentStudent.name) return;
+  // If renaming an existing student, move data across
+  if (currentStudent.name && savedStudents[currentStudent.name] && newName) {
+    if (savedStudents[newName] && !confirm(`A student named "${newName}" already exists. Overwrite?`)) {
+      e.target.value = currentStudent.name;
+      return;
+    }
+    savedStudents[newName] = savedStudents[currentStudent.name];
+    delete savedStudents[currentStudent.name];
+  }
+  currentStudent.name = newName;
+  if (newName) {
+    autoSaveCurrent();
+  } else {
+    setStatus("Enter a name to save selections", "");
+  }
+});
+
+document.getElementById("student-pronoun").addEventListener("change", e => {
+  currentStudent.pronoun = e.target.value;
+  if (currentStudent.name) autoSaveCurrent();
+});
+
+document.getElementById("saved-students").addEventListener("change", e => {
+  if (e.target.value) loadStudent(e.target.value);
+});
+
+document.getElementById("new-student").addEventListener("click", newStudent);
+document.getElementById("delete-student").addEventListener("click", deleteCurrentStudent);
+
+// ============================================================
+// Build Draft - assemble selected points into prose
+// ============================================================
+
+function classifyRole(tab, std, text) {
+  if (tab === "goals") return "goal";
+  if (std === "below") return "growth";
+  if (std === "above" || std === "at") return "strength";
+  if (tab === "general") {
+    if (std === "settling" || std === "wellbeing") return "opener";
+    if (isDevelopingTone(text)) return "growth";
+    return "strength";
+  }
+  if (tab === "values") {
+    if (isDevelopingTone(text)) return "growth";
+    return "strength";
+  }
+  return "strength";
+}
+
+function isDevelopingTone(phrase) {
+  return /^(Is encouraged|Is working on|Benefits from|Is developing|Is learning|Working towards|Building stamina|Building confidence|Building understanding|Building resilience|Has shown growth|Has shown improvement|Has shown pleasing growth)/.test(phrase);
+}
+
+function getPronounSet(key) {
+  const sets = {
+    he:   { sub: "He",   subL: "he",   poss: "his",   possC: "His",   refl: "himself",    isPlural: false },
+    she:  { sub: "She",  subL: "she",  poss: "her",   possC: "Her",   refl: "herself",    isPlural: false },
+    they: { sub: "They", subL: "they", poss: "their", possC: "Their", refl: "themselves", isPlural: true }
+  };
+  return sets[key] || sets.he;
+}
+
+function lowerFirst(s) {
+  if (!s) return s;
+  return s.charAt(0).toLowerCase() + s.slice(1);
+}
+
+// Phrase form detection
+function isSelfContained(phrase) {
+  // Phrases that already form a complete sentence with their own subject
+  return /^(Reading comprehension|Reading fluency|Reading, writing|Spelling of|Spelling,|Mathematical fluency|Mathematical|Place value|Handwriting formation|Handwriting,|Handwriting|Recall of|Continued targeted|Continued effort|Continued partnership|Continued use|Multi-step|Self-regulation|Sentence structure|Targeted small-group|Application of|Building understanding|Building confidence|Building stamina|Building resilience|There remain|Goals for) /.test(phrase);
+}
+
+function isArticleLed(phrase) {
+  return /^An? /.test(phrase);
+}
+
+function isGerundLed(phrase) {
+  // -ing phrases that need "is/are" prepended (not the self-contained Building... ones)
+  return /^(Working|Developing) /.test(phrase) && !isSelfContained(phrase);
+}
+
+// Make a phrase into a grammatical statement with the given subject.
+// `isPronoun` = true if subject is a personal pronoun (He/She/They), false if it's a name.
+// For they/them speakers, we always pass the name as subject to avoid verb conjugation pitfalls.
+function formStatement(phrase, subject, isPronoun, P) {
+  if (isSelfContained(phrase)) {
+    return phrase.replace(/\.$/, "");
+  }
+  const usePluralVerb = isPronoun && P.isPlural;
+  const isVerb = usePluralVerb ? "are" : "is";
+  if (isArticleLed(phrase) || isGerundLed(phrase)) {
+    return subject + " " + isVerb + " " + lowerFirst(phrase);
+  }
+  // Verb-led phrase
+  let body = lowerFirst(phrase);
+  if (usePluralVerb) body = conjugateFirstVerbToPlural(body);
+  return subject + " " + body;
+}
+
+function conjugateFirstVerbToPlural(phraseLowered) {
+  return phraseLowered.replace(/^(\w+)/, (match) => {
+    const map = { is: "are", has: "have", does: "do", was: "were" };
+    if (map[match]) return map[match];
+    if (match.length > 2 && match.endsWith("s") && !match.endsWith("ss") && !match.endsWith("us")) {
+      return match.slice(0, -1);
+    }
+    return match;
+  });
+}
+
+function applyPronounSubs(text, P) {
+  // Substitute 'their'/'themselves' for he/she pronouns; leave they/them as-is
+  if (P.isPlural) return text;
+  let result = text;
+  result = result.replace(/\bTheir\b/g, P.possC);
+  result = result.replace(/\btheir\b/g, P.poss);
+  result = result.replace(/\bThemselves\b/g, P.refl.charAt(0).toUpperCase() + P.refl.slice(1));
+  result = result.replace(/\bthemselves\b/g, P.refl);
+  return result;
+}
+
+function hashName(name) {
+  return (name || "default").split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+}
+
+function pickVariant(name, options) {
+  return options[hashName(name) % options.length];
+}
+
+function assembleProse(name, pronounKey, selections) {
+  const displayName = name && name.trim() ? name.trim() : "[Name]";
+  const P = getPronounSet(pronounKey);
+  // For they/them, always use the student's name as subject (avoids verb conjugation issues)
+  const safeMode = P.isPlural;
+  const Pronoun = safeMode ? displayName : P.sub;
+  const pronoun = safeMode ? displayName : P.subL;
+
+  const buckets = { opener: [], strength: [], growth: [], goal: [] };
+  selections.forEach(s => {
+    buckets[classifyRole(s.tab, s.std, s.text)].push(s);
+  });
+
+  if (Object.values(buckets).every(b => b.length === 0)) return null;
+
+  const sentences = [];
+  let sentenceCount = 0;
+
+  // OPENER — direct presentation, name as subject
+  if (buckets.opener.length > 0) {
+    sentences.push(formStatement(buckets.opener[0].text, displayName, false, P) + ".");
+    sentenceCount++;
+    if (buckets.opener.length > 1) {
+      sentences.push(formStatement(buckets.opener[1].text, Pronoun, !safeMode, P) + ".");
+      sentenceCount++;
+    }
+  } else if (buckets.strength.length > 0) {
+    // Use first strength as opener with name as subject
+    const first = buckets.strength.shift();
+    if (isSelfContained(first.text)) {
+      sentences.push(first.text.replace(/\.$/, "") + ".");
+    } else {
+      sentences.push(formStatement(first.text, displayName, false, P) + ".");
+    }
+    sentenceCount++;
+  }
+
+  // STRENGTHS — direct presentation, alternating subject and connector
+  buckets.strength.forEach((s, i) => {
+    const phrase = s.text;
+
+    if (isSelfContained(phrase)) {
+      sentences.push(phrase.replace(/\.$/, "") + ".");
+      sentenceCount++;
+      return;
+    }
+
+    if (isArticleLed(phrase) || isGerundLed(phrase)) {
+      // "[Name] is a respectful..." for very first sentence, otherwise "[Pronoun] is also a..." for variety
+      if (sentenceCount === 0) {
+        sentences.push(formStatement(phrase, displayName, false, P) + ".");
+      } else {
+        const subj = safeMode ? displayName : Pronoun;
+        const verb = (!safeMode && P.isPlural) ? "are also" : "is also";
+        sentences.push(subj + " " + verb + " " + lowerFirst(phrase) + ".");
+      }
+      sentenceCount++;
+      return;
+    }
+
+    // Verb-led: vary subject and connector
+    // Pattern rotation depends on name (for variety across students)
+    // Patterns: 0 = "[Pronoun] [verb]", 1 = "[Name] also [verb]", 2 = "Pleasingly, [pronoun] [verb]"
+    const seed = hashName(displayName) + i;
+    const patternIdx = seed % 3;
+
+    if (patternIdx === 0) {
+      sentences.push(Pronoun + " " + lowerFirst(phrase) + ".");
+    } else if (patternIdx === 1) {
+      sentences.push(displayName + " also " + lowerFirst(phrase) + ".");
+    } else {
+      sentences.push("Pleasingly, " + pronoun + " " + lowerFirst(phrase) + ".");
+    }
+    sentenceCount++;
+  });
+
+  // GROWTH AREAS
+  if (buckets.growth.length > 0) {
+    const first = buckets.growth[0].text;
+
+    // Vary the growth intro per student (for verb-led phrases)
+    const growthIntro = pickVariant(displayName, [
+      "A focus area is that ",
+      "An area to build on is that "
+    ]);
+
+    if (isSelfContained(first)) {
+      // Self-contained phrases stand as sentences with a simple lead-in
+      const selfIntro = pickVariant(displayName, [
+        "Going forward, ",
+        "Looking ahead, "
+      ]);
+      sentences.push(selfIntro + lowerFirst(first.replace(/\.$/, "")) + ".");
+    } else if (isArticleLed(first) || isGerundLed(first)) {
+      // "An area to build on: [Name] is..."
+      sentences.push("An area to build on: " + formStatement(first, displayName, false, P) + ".");
+    } else {
+      // Verb-led: "A focus area is that [pronoun] [verb]..."
+      sentences.push(growthIntro + pronoun + " " + lowerFirst(first) + ".");
+    }
+
+    // Subsequent growth phrases
+    buckets.growth.slice(1).forEach((g, idx) => {
+      const phrase = g.text;
+      if (isSelfContained(phrase)) {
+        sentences.push(phrase.replace(/\.$/, "") + ".");
+      } else if (isArticleLed(phrase) || isGerundLed(phrase)) {
+        sentences.push(formStatement(phrase, Pronoun, !safeMode, P) + ".");
+      } else {
+        sentences.push(Pronoun + " also " + lowerFirst(phrase) + ".");
+      }
+    });
+  }
+
+  // GOALS — always last, no closer after this
+  if (buckets.goal.length > 0) {
+    if (buckets.goal.length === 1) {
+      sentences.push("In Semester Two, " + displayName + " is encouraged to " + lowerFirst(buckets.goal[0].text) + ".");
+    } else {
+      const formatted = buckets.goal.map(g => lowerFirst(g.text));
+      const last = formatted.pop();
+      sentences.push("In Semester Two, " + displayName + " is encouraged to " + formatted.join("; ") + "; and " + last + ".");
+    }
+  }
+
+  let result = sentences.join(" ");
+  result = applyPronounSubs(result, P);
+  return result;
+}
+
+function getSelectionObjects() {
+  return [...selected].map(k => {
+    const parts = k.split("|");
+    return { tab: parts[0], std: parts[1], text: parts[2] };
+  });
+}
+
+function countWords(text) {
+  return (text || "").trim().split(/\s+/).filter(w => w.length > 0).length;
+}
+
+function openBuilder() {
+  if (selected.size === 0) {
+    showToast("Select some points first");
+    return;
+  }
+  const overlay = document.getElementById("builder-overlay");
+  const nameEl = document.getElementById("builder-name");
+  const metaEl = document.getElementById("builder-meta");
+  const displayName = currentStudent.name && currentStudent.name.trim() ? currentStudent.name.trim() : "[Name]";
+  nameEl.textContent = displayName;
+  metaEl.textContent = selected.size + " point" + (selected.size === 1 ? "" : "s") + " selected \u00B7 pronouns: " + getPronounSet(currentStudent.pronoun).sub + "/" + getPronounSet(currentStudent.pronoun).poss;
+  renderBuilder("prose");
+  overlay.classList.add("visible");
+}
+
+function closeBuilder() {
+  document.getElementById("builder-overlay").classList.remove("visible");
+}
+
+function renderBuilder(view) {
+  const selections = getSelectionObjects();
+  const container = document.getElementById("builder-content");
+
+  if (selections.length === 0) {
+    container.innerHTML = '<div class="draft-empty">No points selected.</div>';
+    document.getElementById("word-count").textContent = "0 words";
+    return;
+  }
+
+  if (view === "prose") {
+    const prose = assembleProse(currentStudent.name, currentStudent.pronoun, selections);
+    const wordCount = countWords(prose);
+    const badge = document.getElementById("word-count");
+    badge.textContent = wordCount + " words";
+    badge.className = "word-count-badge" + (wordCount >= 100 && wordCount <= 160 ? " in-range" : wordCount > 160 ? " too-long" : "");
+
+    // Highlight [Name] placeholder in orange
+    const html = (prose || "")
+      .replace(/\[Name\]/g, '<span class="placeholder">[Name]</span>');
+    container.innerHTML = '<div class="draft-prose" id="draft-prose-content">' + html + '</div>';
+  } else {
+    // Organised view
+    const buckets = { opener: [], strength: [], growth: [], goal: [] };
+    selections.forEach(s => buckets[classifyRole(s.tab, s.std, s.text)].push(s));
+
+    const roleLabels = {
+      opener: "Opener (settling & wellbeing)",
+      strength: "Strengths",
+      growth: "Areas for growth",
+      goal: "Goals for Semester Two"
+    };
+
+    let html = "";
+    ["opener", "strength", "growth", "goal"].forEach(role => {
+      if (buckets[role].length === 0) return;
+      html += '<div class="role-group">' +
+        '<div class="role-label">' + roleLabels[role] + ' &middot; ' + buckets[role].length + '</div>' +
+        '<div class="role-list">' +
+        buckets[role].map(s => '<div class="role-item">' + s.text + '</div>').join("") +
+        '</div></div>';
+    });
+
+    container.innerHTML = html;
+
+    // Word count of plain text version
+    const plain = selections.map(s => s.text).join(" ");
+    const wc = countWords(plain);
+    const badge = document.getElementById("word-count");
+    badge.textContent = wc + " words (points)";
+    badge.className = "word-count-badge";
+  }
+}
+
+// Builder event handlers
+document.getElementById("build-draft").addEventListener("click", openBuilder);
+document.getElementById("close-builder").addEventListener("click", closeBuilder);
+
+document.getElementById("builder-overlay").addEventListener("click", e => {
+  if (e.target.id === "builder-overlay") closeBuilder();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.getElementById("builder-overlay").classList.contains("visible")) {
+    closeBuilder();
+  }
+});
+
+document.querySelectorAll(".builder-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".builder-tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    renderBuilder(btn.dataset.view);
+  });
+});
+
+document.getElementById("copy-draft").addEventListener("click", () => {
+  const activeView = document.querySelector(".builder-tab.active").dataset.view;
+  let text = "";
+  if (activeView === "prose") {
+    const el = document.getElementById("draft-prose-content");
+    text = el ? el.innerText : "";
+  } else {
+    text = [...selected].map(k => "\u2022 " + k.split("|")[2]).join("\n");
+  }
+  copyText(text);
+});
+
+document.getElementById("print-draft").addEventListener("click", () => {
+  window.print();
+});
+
+// ============================================================
+// Bulk export: download all saved students as a single HTML document
+// ============================================================
+
+function exportAllStudents() {
+  const names = Object.keys(savedStudents).sort((a, b) => a.localeCompare(b));
+  if (names.length === 0) {
+    showToast("No saved students to export");
+    return;
+  }
+
+  const today = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+
+  const rows = names.map(name => {
+    const data = savedStudents[name];
+    const selections = (data.selections || []).map(k => {
+      const parts = k.split("|");
+      return { tab: parts[0], std: parts[1], text: parts[2] };
+    });
+    const draft = assembleProse(name, data.pronoun || "he", selections) || "[No points selected]";
+    const safeName = name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const safeDraft = draft.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return '<tr>' +
+      '<td style="vertical-align:top;padding:10px 12px;border:1px solid #ccc;width:22%;font-weight:bold;">' + safeName + '</td>' +
+      '<td style="vertical-align:top;padding:10px 12px;border:1px solid #ccc;">' + safeDraft + '</td>' +
+      '</tr>';
+  }).join("\n");
+
+  const html =
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Report Comments Export</title>' +
+    '<style>' +
+    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000;margin:24px;}' +
+    'h1{font-size:16pt;margin-bottom:4px;}' +
+    'p.meta{color:#666;font-size:10pt;margin-top:0;margin-bottom:16px;}' +
+    'table{border-collapse:collapse;width:100%;}' +
+    'th{background:#2B1810;color:#fff;padding:10px;text-align:left;border:1px solid #2B1810;}' +
+    'tr:nth-child(even) td{background:#FBF7F0;}' +
+    '</style></head><body>' +
+    '<h1>Year 3 Report Comments &mdash; Draft Export</h1>' +
+    '<p class="meta">Exported ' + today + ' &middot; ' + names.length + ' student' + (names.length === 1 ? '' : 's') + ' &middot; Drafts only &mdash; polish before submission</p>' +
+    '<table>' +
+    '<thead><tr><th style="width:22%;">Student</th><th>Comment</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody>' +
+    '</table>' +
+    '</body></html>';
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Report_Comments_Export_" + new Date().toISOString().slice(0, 10) + ".html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Exported " + names.length + " students");
+}
+
+document.getElementById("export-all").addEventListener("click", exportAllStudents);
+
+// Initialise saved students
+loadFromStorage();
+refreshSavedDropdown();
+
+render();
+</script>
+</body>
+</html>
