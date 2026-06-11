@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Report Comment Bank</title>
+<title>Year 3 Report Comment Support</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -468,7 +468,8 @@
     font-weight: 500;
   }
   .word-count-badge.in-range { background: #E8F0D9; color: #3D5C0F; }
-  .word-count-badge.too-long { background: #F5E2C5; color: #6B4515; }
+  .word-count-badge.too-long { background: #F5D9B8; color: #6B4515; }
+  .word-count-badge.too-short { background: #F5D9B8; color: #6B4515; }
 
   /* Phrase reuse indicator */
   .reuse-badge {
@@ -529,7 +530,7 @@
 <body>
 <div class="container">
   <h1>Report Comment Bank</h1>
-  <p class="sub">Quick reference points for English, Maths, Overall, and Semester Two goals</p>
+  <p class="sub">Select comments by topic area, curriculum point, or learning standard. Comments are structured by level (above, at, below) to support reporting across the range of learners.</p>
 
   <div class="help">
     <strong>How to use:</strong> Click any point to select it (it'll highlight). Selected points appear in the tray at the bottom &mdash; hit <strong>Copy all</strong> to grab them as a list, or <strong>Build draft</strong> to assemble them into a comment for a specific student. Use the search box to find specific phrases, and the dropdown to filter by standard.
@@ -571,6 +572,7 @@
     <button class="tab" data-tab="general">General (Year 3)</button>
     <button class="tab" data-tab="values">School Values</button>
     <button class="tab" data-tab="goals">Semester Two goals</button>
+    <button class="tab" data-tab="topics">Topic Areas</button>
   </div>
 
   <div id="content"></div>
@@ -970,6 +972,38 @@ const DATA = {
       "Build resilience and persistence when approaching challenging or unfamiliar tasks",
       "Continue to take pride in achievements while striving for personal growth in all curriculum areas"
     ]
+  },
+  topics: {
+    above: [
+      "Addition and Subtraction: Solves multi-step addition and subtraction problems with fluency, using efficient mental strategies and written algorithms",
+      "Australia's neighbouring countries: Demonstrates comprehensive knowledge of Australia's neighbouring countries, their locations, key features, and cultural connections",
+      "Fractions: Confidently identifies, represents, and compares fractions with ease, demonstrating understanding of parts and wholes",
+      "Class novel comprehension: Engages deeply with the class novel, making insightful connections, predictions, and inferences throughout",
+      "Visual art being colourful creative: Creates visually striking artwork that demonstrates creative use of colour, composition, and artistic techniques with originality",
+      "Media art (creating presentations): Designs polished, engaging presentations with thoughtful use of layout, visuals, text, and multimedia elements",
+      "Orally presenting a research task: Delivers confident, well-organised oral presentations with clear articulation, engaging delivery, and demonstrates secure knowledge of topic",
+      "Growth in reading: Demonstrates significant growth in reading fluency, comprehension, and engagement; seeks out increasingly challenging texts independently"
+    ],
+    at: [
+      "Addition and Subtraction: Applies addition and subtraction strategies appropriately to solve word problems at year level; uses some efficient methods alongside standard algorithms",
+      "Australia's neighbouring countries: Identifies Australia's neighbouring countries and describes their basic locations and some key geographical features",
+      "Fractions: Identifies and represents simple fractions (halves, quarters, thirds) with developing confidence; compares fractions with some support",
+      "Class novel comprehension: Follows the class novel plot, identifies main ideas and characters, and makes some personal connections to the story",
+      "Visual art being colourful creative: Creates artwork that demonstrates developing skill with colour application and composition; shows emerging creative choices",
+      "Media art (creating presentations): Produces presentations with clear information; demonstrates appropriate use of text, images, and layout",
+      "Orally presenting a research task: Presents findings orally with mostly clear delivery; demonstrates understanding of the research topic with some guidance needed",
+      "Growth in reading: Shows steady progress in reading fluency and comprehension; reads at year level with developing confidence and stamina"
+    ],
+    below: [
+      "Addition and Subtraction: Uses concrete materials and number lines to solve addition and subtraction problems; requires continued practice with efficient strategies",
+      "Australia's neighbouring countries: Is developing knowledge of Australia's neighbouring countries; requires visual supports and prompting to locate and describe them",
+      "Fractions: Identifies simple halves and quarters with support; comparing fractions and working with other fractions requires continued focus",
+      "Class novel comprehension: Follows the class novel with support; identifying characters, events, and main ideas requires prompting and scaffolding",
+      "Visual art being colourful creative: Creates artwork with emerging colour use; experimentation with colour choices and composition is developing",
+      "Media art (creating presentations): Produces presentations with support; organising and presenting information requires guidance and scaffolding",
+      "Orally presenting a research task: Presents findings with support from notes or prompts; clarity of delivery and confidence in topic knowledge are developing",
+      "Growth in reading: Reading fluency and comprehension are emerging; benefits from targeted support to build stamina and understanding of text"
+    ]
   }
 };
 
@@ -998,6 +1032,7 @@ const STANDARD_LABELS = {
 const GENERAL_THEMES = ["settling", "social", "friendships", "manner", "bookwork", "independence", "wellbeing"];
 const GOAL_THEMES = ["g_academic", "g_social", "g_behaviour", "g_independence"];
 const VALUE_THEMES = ["resilience", "responsibility", "persistence", "respect"];
+const TOPIC_THEMES = ["above", "at", "below"];
 
 let activeTab = "english";
 let activeFilter = "all";
@@ -1025,6 +1060,10 @@ function render() {
     filterEl.style.opacity = "0.5";
   } else if (activeTab === "values") {
     standards = VALUE_THEMES;
+    filterEl.disabled = true;
+    filterEl.style.opacity = "0.5";
+  } else if (activeTab === "topics") {
+    standards = TOPIC_THEMES;
     filterEl.disabled = true;
     filterEl.style.opacity = "0.5";
   } else {
@@ -1345,8 +1384,8 @@ function lowerFirst(s) {
 
 // Phrase form detection
 function isSelfContained(phrase) {
-  // Phrases that already form a complete sentence with their own subject
-  return /^(Reading comprehension|Reading fluency|Reading, writing|Spelling of|Spelling,|Mathematical fluency|Mathematical|Place value|Handwriting formation|Handwriting,|Handwriting|Recall of|Continued targeted|Continued effort|Continued partnership|Continued use|Multi-step|Self-regulation|Sentence structure|Targeted small-group|Application of|Building understanding|Building confidence|Building stamina|Building resilience|There remain|Goals for) /.test(phrase);
+  // Phrases that already form a complete sentence with their own subject or are complete clauses
+  return /^(Reading comprehension|Reading fluency|Reading, writing|Spelling of|Spelling,|Mathematical fluency|Mathematical|Place value|Handwriting formation|Handwriting,|Handwriting|Recall of|Continued targeted|Continued effort|Continued partnership|Continued use|Multi-step|Self-regulation|Sentence structure|Targeted small-group|Application of|Building understanding|Building confidence|Building stamina|Building resilience|There remain|Goals for|Phonics|Requires|Needs continued|Is working|Demonstrates understanding) /.test(phrase);
 }
 
 function isArticleLed(phrase) {
@@ -1409,7 +1448,6 @@ function pickVariant(name, options) {
 function assembleProse(name, pronounKey, selections) {
   const displayName = name && name.trim() ? name.trim() : "[Name]";
   const P = getPronounSet(pronounKey);
-  // For they/them, always use the student's name as subject (avoids verb conjugation issues)
   const safeMode = P.isPlural;
   const Pronoun = safeMode ? displayName : P.sub;
   const pronoun = safeMode ? displayName : P.subL;
@@ -1422,114 +1460,144 @@ function assembleProse(name, pronounKey, selections) {
   if (Object.values(buckets).every(b => b.length === 0)) return null;
 
   const sentences = [];
-  let sentenceCount = 0;
 
-  // OPENER — direct presentation, name as subject
+  // OPENER — sets context and tone
   if (buckets.opener.length > 0) {
     sentences.push(formStatement(buckets.opener[0].text, displayName, false, P) + ".");
-    sentenceCount++;
     if (buckets.opener.length > 1) {
       sentences.push(formStatement(buckets.opener[1].text, Pronoun, !safeMode, P) + ".");
-      sentenceCount++;
     }
   } else if (buckets.strength.length > 0) {
-    // Use first strength as opener with name as subject
     const first = buckets.strength.shift();
     if (isSelfContained(first.text)) {
       sentences.push(first.text.replace(/\.$/, "") + ".");
     } else {
       sentences.push(formStatement(first.text, displayName, false, P) + ".");
     }
-    sentenceCount++;
   }
 
-  // STRENGTHS — direct presentation, alternating subject and connector
+  // STRENGTHS — clear connectors with proper grammar
   buckets.strength.forEach((s, i) => {
     const phrase = s.text;
 
+    // Straightforward handling: if it's a complete phrase, just present it simply
     if (isSelfContained(phrase)) {
       sentences.push(phrase.replace(/\.$/, "") + ".");
-      sentenceCount++;
       return;
     }
 
-    if (isArticleLed(phrase) || isGerundLed(phrase)) {
-      // "[Name] is a respectful..." for very first sentence, otherwise "[Pronoun] is also a..." for variety
-      if (sentenceCount === 0) {
-        sentences.push(formStatement(phrase, displayName, false, P) + ".");
-      } else {
-        const subj = safeMode ? displayName : Pronoun;
-        const verb = (!safeMode && P.isPlural) ? "are also" : "is also";
-        sentences.push(subj + " " + verb + " " + lowerFirst(phrase) + ".");
-      }
-      sentenceCount++;
+    // Article-led phrases: "[Name] is a/an [phrase]."
+    if (isArticleLed(phrase)) {
+      const articledSentences = [
+        displayName + " is " + lowerFirst(phrase) + ".",
+        Pronoun + " is " + lowerFirst(phrase) + ".",
+        "As a learner, " + pronoun + " is " + lowerFirst(phrase) + "."
+      ];
+      sentences.push(articledSentences[i % articledSentences.length]);
       return;
     }
 
-    // Verb-led: vary subject and connector
-    // Pattern rotation depends on name (for variety across students)
-    // Patterns: 0 = "[Pronoun] [verb]", 1 = "[Name] also [verb]", 2 = "Pleasingly, [pronoun] [verb]"
+    // Gerund-led phrases: "[Name/Pronoun] is [phrase]."
+    if (isGerundLed(phrase)) {
+      const gerundSentences = [
+        Pronoun + " is " + lowerFirst(phrase) + ".",
+        pronoun + " has been " + lowerFirst(phrase) + " throughout the term.",
+        displayName + " is clearly " + lowerFirst(phrase) + "."
+      ];
+      sentences.push(gerundSentences[i % gerundSentences.length]);
+      return;
+    }
+
+    // Verb-led phrases: use simple varied connectors
+    const verbConnectors = [
+      Pronoun + " " + lowerFirst(phrase) + ".",
+      displayName + " also " + lowerFirst(phrase) + ".",
+      "Notably, " + pronoun + " " + lowerFirst(phrase) + ".",
+      "Pleasingly, " + pronoun + " " + lowerFirst(phrase) + ".",
+      "In addition, " + pronoun + " " + lowerFirst(phrase) + "."
+    ];
     const seed = hashName(displayName) + i;
-    const patternIdx = seed % 3;
-
-    if (patternIdx === 0) {
-      sentences.push(Pronoun + " " + lowerFirst(phrase) + ".");
-    } else if (patternIdx === 1) {
-      sentences.push(displayName + " also " + lowerFirst(phrase) + ".");
-    } else {
-      sentences.push("Pleasingly, " + pronoun + " " + lowerFirst(phrase) + ".");
-    }
-    sentenceCount++;
+    sentences.push(verbConnectors[seed % verbConnectors.length]);
   });
 
-  // GROWTH AREAS
+  // GROWTH AREAS — fuller framing with context
   if (buckets.growth.length > 0) {
     const first = buckets.growth[0].text;
 
-    // Vary the growth intro per student (for verb-led phrases)
-    const growthIntro = pickVariant(displayName, [
-      "A focus area is that ",
-      "An area to build on is that "
-    ]);
+    const growthOpeners = [
+      "Aspects that would benefit from targeted attention ",
+      "Elements that warrant continued focus ",
+      "Areas where further development is needed ",
+      "Skills requiring additional practice "
+    ];
+    const opener = growthOpeners[hashName(displayName) % growthOpeners.length];
 
     if (isSelfContained(first)) {
-      // Self-contained phrases stand as sentences with a simple lead-in
-      const selfIntro = pickVariant(displayName, [
-        "Going forward, ",
-        "Looking ahead, "
-      ]);
-      sentences.push(selfIntro + lowerFirst(first.replace(/\.$/, "")) + ".");
+      sentences.push("Aspects that would benefit from continued attention: " + lowerFirst(first.replace(/\.$/, "")) + ".");
     } else if (isArticleLed(first) || isGerundLed(first)) {
-      // "An area to build on: [Name] is..."
-      sentences.push("An area to build on: " + formStatement(first, displayName, false, P) + ".");
+      sentences.push(opener + "include the fact that " + formStatement(first, displayName, false, P) + ".");
     } else {
-      // Verb-led: "A focus area is that [pronoun] [verb]..."
-      sentences.push(growthIntro + pronoun + " " + lowerFirst(first) + ".");
+      sentences.push(opener + "include the fact that " + pronoun + " " + lowerFirst(first) + ".");
     }
 
-    // Subsequent growth phrases
     buckets.growth.slice(1).forEach((g, idx) => {
       const phrase = g.text;
+      const growthConnectors = [
+        "Additionally, ",
+        "In a similar vein, ",
+        "Also worth noting is that ",
+        "Furthermore, "
+      ];
+      const connector = growthConnectors[idx % growthConnectors.length];
+
       if (isSelfContained(phrase)) {
-        sentences.push(phrase.replace(/\.$/, "") + ".");
+        // Self-contained phrases still need a subject if they start with a verb (Needs, Requires, etc.)
+        if (/^(Needs|Requires|Is|Has)/.test(phrase)) {
+          sentences.push(connector + pronoun + " " + lowerFirst(phrase.replace(/\.$/, "")) + ".");
+        } else {
+          sentences.push(connector + lowerFirst(phrase.replace(/\.$/, "")) + ".");
+        }
       } else if (isArticleLed(phrase) || isGerundLed(phrase)) {
-        sentences.push(formStatement(phrase, Pronoun, !safeMode, P) + ".");
+        sentences.push(connector + formStatement(phrase, pronoun, !safeMode, P).toLowerCase() + ".");
       } else {
-        sentences.push(Pronoun + " also " + lowerFirst(phrase) + ".");
+        sentences.push(connector + pronoun + " " + lowerFirst(phrase) + ".");
       }
     });
   }
 
-  // GOALS — always last, no closer after this
+  // GOALS — contextual transition and framing
   if (buckets.goal.length > 0) {
+    const goalIntros = [
+      "As " + pronoun + " moves forward into Semester Two, ",
+      "Looking ahead to Semester Two, ",
+      "Moving into the second half of the year, ",
+      "For Semester Two, "
+    ];
+    const intro = goalIntros[hashName(displayName) % goalIntros.length];
+
     if (buckets.goal.length === 1) {
-      sentences.push("In Semester Two, " + displayName + " is encouraged to " + lowerFirst(buckets.goal[0].text) + ".");
+      const goal = lowerFirst(buckets.goal[0].text);
+      const goalFrames = [
+        intro + "a key focus for " + displayName + " would be to " + goal + ". Working towards this will support " + displayName + "'s continued growth.",
+        intro + displayName + " would benefit from concentrating on " + goal + ". This will build on the progress " + pronoun + " has already shown.",
+        intro + "it would be beneficial for " + displayName + " to " + goal + ". This represents an important area for development."
+      ];
+      sentences.push(goalFrames[hashName(displayName) % goalFrames.length]);
     } else {
       const formatted = buckets.goal.map(g => lowerFirst(g.text));
       const last = formatted.pop();
-      sentences.push("In Semester Two, " + displayName + " is encouraged to " + formatted.join("; ") + "; and " + last + ".");
+      sentences.push(intro + "key areas for focus would be to " + formatted.join(", ") + ", and " + last + ". Concentrating on these areas will help " + displayName + " build further confidence and skills.");
     }
   }
+
+  // CONTEXTUAL CLOSER — ties back to demonstrated qualities
+  const closers = [
+    displayName + " brings genuine engagement to learning, and with targeted attention to these areas, " + pronoun + " will continue to develop into a confident, well-rounded learner.",
+    "With continued support and focus in these areas, " + displayName + " is well positioned to achieve the progress outlined above.",
+    displayName + " has demonstrated real commitment to learning this year. Focusing on the areas outlined will support " + displayName + " in achieving even greater success.",
+    "The strengths " + displayName + " has shown this year provide a strong foundation for the work ahead. With focus on these goals, " + pronoun + " will make meaningful progress."
+  ];
+  sentences.push(closers[hashName(displayName) % closers.length]);
 
   let result = sentences.join(" ");
   result = applyPronounSubs(result, P);
@@ -1581,7 +1649,7 @@ function renderBuilder(view) {
     const wordCount = countWords(prose);
     const badge = document.getElementById("word-count");
     badge.textContent = wordCount + " words";
-    badge.className = "word-count-badge" + (wordCount >= 100 && wordCount <= 160 ? " in-range" : wordCount > 160 ? " too-long" : "");
+    badge.className = "word-count-badge" + (wordCount >= 150 && wordCount <= 250 ? " in-range" : wordCount < 150 ? " too-short" : " too-long");
 
     // Highlight [Name] placeholder in orange
     const html = (prose || "")
